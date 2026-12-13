@@ -115,3 +115,11 @@ test("drafts are drafts", () => {
     for (const t of tools) assert.ok(names.includes(t), `${name} must name ${t}`);
   }
 });
+
+test("finance is role-gated and read-only", () => {
+  const s = skill("financial-statements");
+  for (const w of ["Owner or accountant", "truncated"]) assert.ok(s.text.includes(w), `financial-statements must say: ${w}`);
+  const names = toolNames(s);
+  for (const t of ["finance_run_pl", "finance_run_bs", "finance_run_cash_flow", "finance_run_tb", "finance_run_aging", "finance_query_ledger"]) assert.ok(names.includes(t), `financial-statements must name ${t}`);
+  for (const t of names) assert.ok(!(t.startsWith("finance_") && writes.has(t)), `financial-statements must not name the finance write ${t}`);
+});
