@@ -95,3 +95,10 @@ test("sales-overview covers truncation", () => {
   const names = toolNames(s);
   for (const t of ["sales_get_sales_summary", "sales_get_sales_by_product", "sales_get_daily_cash_up", "sales_get_outlet_performance"]) assert.ok(names.includes(t), `sales-overview must name ${t}`);
 });
+
+test("items-and-prices handles read-only grants", () => {
+  const s = skill("items-and-prices");
+  for (const w of ["Allow Claude to make changes", "wait for the user's yes"]) assert.ok(s.text.includes(w), `items-and-prices must say: ${w}`);
+  const names = toolNames(s);
+  for (const t of ["catalog_list_items", "catalog_set_list_price", "catalog_set_item_enabled"]) assert.ok(names.includes(t), `items-and-prices must name ${t}`);
+});
