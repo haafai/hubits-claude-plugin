@@ -1,0 +1,90 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const plugin = path.join(root, "hubits-finance");
+const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const tools = readJson(path.join(root, "tools", "connector-tools.json"));
+const known = new Set([...tools.reads, ...tools.writes]);
+const writes = new Set(tools.writes);
+
+/** Every skills/<name>/SKILL.md: { name, file, text, frontmatter }. Frontmatter is single-line `key: value`. */
+export function skills() {
+  const dir = path.join(plugin, "skills");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
+    const file = path.join(dir, d.name, "SKILL.md");
+    const text = fs.readFileSync(file, "utf8");
+    const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
+    assert.ok(m, `${file}: no frontmatter`);
+    const frontmatter = Object.fromEntries(m[1].split(/\r?\n/).filter(Boolean).map((l) => {
+      const i = l.indexOf(":");
+      return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
+    }));
+    return { name: d.name, file, text, frontmatter };
+  });
+}
+export function skill(name) {
+  const s = skills().find((x) => x.name === name);
+  assert.ok(s, `skill ${name} is missing`);
+  return s;
+}
+/** Backticked gateway tool names in a skill and its references/. */
+export function toolNames(s) {
+  let text = s.text;
+  const refs = path.join(path.dirname(s.file), "references");
+  if (fs.existsSync(refs)) for (const f of fs.readdirSync(refs)) text += "\n" + fs.readFileSync(path.join(refs, f), "utf8");
+  return [...text.matchAll(/`((?:sales|inventory|expenses|finance|catalog)_[a-z_]+)`/g)].map((m) => m[1]);
+}
+
+test("marketplace lists hubits-finance with a relative source", () => {
+  const m = readJson(path.join(root, ".claude-plugin", "marketplace.json"));
+  assert.ok(m.name);
+  assert.ok(m.owner?.name);
+  assert.equal(m.plugins[0].name, "hubits-finance");
+  assert.equal(m.plugins[0].source, "./hubits-finance");
+});
+
+test("manifest name is permanent and valid", () => {
+  const p = readJson(path.join(plugin, ".claude-plugin", "plugin.json"));
+  assert.equal(p.name, "hubits-finance");
+  assert.match(p.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.equal(p.displayName, "Hubits Finance");
+  assert.match(p.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(p.description);
+  assert.ok(p.author?.name);
+  assert.ok(p.license);
+});
+
+test("mcp server is the fixed gateway url with no secrets", () => {
+  const file = path.join(plugin, ".mcp.json");
+  assert.deepEqual(readJson(file), { mcpServers: { hubits: { type: "http", url: "https://mcp.hubits.io/mcp" } } });
+  assert.doesNotMatch(fs.readFileSync(file, "utf8"), /key|token|secret|user_config/i);
+});
+
+test("every skill has valid frontmatter", () => {
+  for (const s of skills()) {
+    assert.equal(s.frontmatter.name, s.name, `${s.file}: name must equal the folder name`);
+    assert.ok(s.name.length <= 64, `${s.file}: name over 64`);
+    assert.ok(s.frontmatter.description, `${s.file}: no description`);
+    assert.ok(s.frontmatter.description.length <= 1024, `${s.file}: description over 1024`);
+    assert.ok(s.text.split(/\r?\n/).length < 500, `${s.file}: 500 lines or more`);
+    assert.ok(Buffer.byteLength(s.text) < 256 * 1024, `${s.file}: 256 KiB or more`);
+  }
+});
+
+test("skills only name tools the gateway serves", () => {
+  for (const s of skills()) for (const t of toolNames(s)) assert.ok(known.has(t), `${s.file}: names \`${t}\`, which the gateway does not serve`);
+});
+
+test("write tools appear only in skills that ask first", () => {
+  for (const s of skills()) {
+    if (toolNames(s).some((t) => writes.has(t))) assert.ok(s.text.includes("wait for the user's yes"), `${s.file}: names a write tool but never says to wait for the user's yes`);
+  }
+});
+
+test("no forbidden top-level folders", () => {
+  for (const d of ["bin", "agents", "hooks"]) assert.ok(!fs.existsSync(path.join(plugin, d)), `hubits-finance/${d} must not exist`);
+});

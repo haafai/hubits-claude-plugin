@@ -1,0 +1,12 @@
+{
+  "name": "hubits",
+  "description": "Hubits plugins for Claude",
+  "owner": { "name": "Hubits", "url": "https://hubits.io" },
+  "plugins": [
+    {
+      "name": "hubits-finance",
+      "source": "./hubits-finance",
+      "description": "See sales, manage items and prices, check stock, handle bills and read your accounts in Hubits."
+    }
+  ]
+}
