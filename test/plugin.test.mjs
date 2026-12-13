@@ -182,6 +182,23 @@ test("LISTING.md fits the directory limits", () => {
   assert.ok(cats.length >= 1 && cats.length <= 5, "1 to 5 categories");
 });
 
-test("version is 0.2.0 for the listing", () => {
-  assert.equal(readJson(path.join(plugin, ".claude-plugin", "plugin.json")).version, "0.2.0");
+test("version is at least 0.2.0 for the listing", () => {
+  const [maj, min] = readJson(path.join(plugin, ".claude-plugin", "plugin.json")).version.split(".").map(Number);
+  assert.ok(maj > 0 || min >= 2, "listing versions start at 0.2.0");
+});
+
+test("the listing icon is a square PNG of 512 to 2048 px under 2 MB, named in the manifest", () => {
+  const p = readJson(path.join(plugin, ".claude-plugin", "plugin.json"));
+  assert.equal(p.icon, "./.claude-plugin/icon.png");
+  const file = path.join(plugin, ".claude-plugin", "icon.png");
+  const buf = fs.readFileSync(file);
+  assert.equal(buf.subarray(1, 4).toString("ascii"), "PNG", "icon must be a PNG");
+  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+  assert.equal(w, h, "icon must be square");
+  assert.ok(w >= 512 && w <= 2048, `icon is ${w}px; must be 512 to 2048`);
+  assert.ok(buf.length < 2 * 1024 * 1024, "icon must be under 2 MB");
+});
+
+test("the manifest names the privacy policy", () => {
+  assert.equal(readJson(path.join(plugin, ".claude-plugin", "plugin.json")).privacyPolicyUrl, "https://hubits.io/terms#privacy");
 });
