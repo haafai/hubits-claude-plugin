@@ -102,3 +102,16 @@ test("items-and-prices handles read-only grants", () => {
   const names = toolNames(s);
   for (const t of ["catalog_list_items", "catalog_set_list_price", "catalog_set_item_enabled"]) assert.ok(names.includes(t), `items-and-prices must name ${t}`);
 });
+
+test("drafts are drafts", () => {
+  const want = {
+    stock: ["inventory_list_low_stock", "inventory_get_stock_levels", "inventory_create_adjustment_draft", "inventory_create_transfer_draft"],
+    "purchasing-and-bills": ["expenses_list_bills", "expenses_list_purchase_orders", "expenses_create_bill_draft"],
+  };
+  for (const [name, tools] of Object.entries(want)) {
+    const s = skill(name);
+    for (const w of ["draft", "wait for the user's yes", "Allow Claude to make changes"]) assert.ok(s.text.includes(w), `${name} must say: ${w}`);
+    const names = toolNames(s);
+    for (const t of tools) assert.ok(names.includes(t), `${name} must name ${t}`);
+  }
+});
