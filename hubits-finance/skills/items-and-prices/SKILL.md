@@ -31,7 +31,9 @@ What each change does:
 
 ## What is not available yet
 
-Creating a brand-new item, or renaming an item or changing its description, cannot be done from Claude yet. Say so, and point the user to the Hubits admin.
+Creating a brand-new item, renaming an item or changing its description, and changing an item's **standard price** (the list price `catalog_list_items` shows) cannot be done from Claude yet. Prices can be changed only on a price list. Say so, and point the user to the Hubits admin.
+
+Do not create a price list unless the user asks for one. A request to change one item's price is never a reason to create and publish a new list.
 
 ## When the change tools are missing
 

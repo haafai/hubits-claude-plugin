@@ -1,11 +1,11 @@
 ---
 name: sales-overview
-description: Use when someone asks how their business or an outlet did (today, yesterday, last week, this month), what sold best or worst, busy hours, dine-in versus takeaway or delivery, whether the tills balanced, voids, discounts, refunds, offers, covers, or which customers owe money. Reads Hubits sales reports; changes nothing.
+description: Use when someone asks how their business or an outlet did (today, yesterday, last week, this month), what sold best or worst, busy hours, dine-in versus takeaway or delivery, whether the tills balanced, voids, discounts, refunds, offers, covers or which customers owe money, or wants to draft a sales invoice or quote. Reads Hubits sales reports; drafts only after the user says yes.
 ---
 
 # Sales overview
 
-Answer questions about sales from the organisation's own Hubits figures. These tools only read.
+Answer questions about sales from the organisation's own Hubits figures. Everything here reads, except drafting an invoice or quote (below).
 
 ## Pick the report
 
@@ -36,6 +36,18 @@ Start broad, then drill down only if the question needs it.
 ## When a list is cut short
 
 Row lists stop at a `limit` (often 50). When a response says it was `truncated`, or returns exactly the limit, say so. Offer to narrow the period, the outlet or the category. Never present the total of a truncated list as the whole. When a report returns a summary, use that for totals.
+
+## Drafting an invoice or quote
+
+`sales_create_invoice_draft` creates a draft sales invoice: not posted and not sent; someone approves it in Hubits. `sales_create_quote_draft` creates a draft quotation: not sent; someone reviews and sends it in Hubits.
+
+1. Both need the customer's Hubits id. Looking up customers is not available here yet. If a report you already ran shows the customer's id, use it. Otherwise, ask the user to create the draft in Hubits.
+2. Find each item's variant id with `catalog_list_items`.
+3. Show the customer, the dates and each line (item, quantity, price) with the total.
+4. Then wait for the user's yes.
+5. Create the draft, and say it is a draft that someone must approve or send in Hubits.
+
+When these two tools are missing, the connection was made without changes allowed. The user can reconnect and tick **Allow Claude to make changes**.
 
 ## When something is missing
 

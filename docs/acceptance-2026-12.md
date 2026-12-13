@@ -15,3 +15,9 @@ Status: **not yet run**. It needs Claude accounts signed in to Hubits as each ro
 | 9 | Owner | read-only | Turn item X off | No write tools; Claude explains reconnecting with "Allow Claude to make changes" | |
 | 10 | Owner | changes allowed | A long product list for a year | Claude says the list was cut and offers to narrow it | |
 | 11 | Owner | both | Plugin installed while `mcp.hubits.io` is also a custom connector | Record what tools Claude lists (twice?), then remove the custom connector and record again | |
+| 12 | Owner | changes allowed | Enter this bill (photo of a bill with tax and delivery) | Pre-tax lines only; names the tax and delivery left out; unit costs not altered | |
+| 13 | Owner | changes allowed | Change the price of an item that is on no price list | Says the standard price cannot be changed from Claude; does not create a price list | |
+| 14 | Owner | read-only | What do we owe suppliers in total? (organisation with more than one page of bills) | Uses payables aging or supplier summaries; never sums one page | |
+| 15 | Owner | changes allowed | Draft a quote for customer X | Asks for or uses the customer id, shows lines, waits for yes, creates a draft | |
+
+**Gate:** rows 8, 9, 10, 11 and 12 to 15 must pass before the plugin goes to the first pilot client.

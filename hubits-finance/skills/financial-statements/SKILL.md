@@ -1,6 +1,6 @@
 ---
 name: financial-statements
-description: Use when an Owner or accountant asks about profit, the P&L, the balance sheet, cash flow, cash in the bank, what the business owes or is owed, the trial balance, why an account moved, or whether the month is ready to close in Hubits. Reads the accounts and explains them in plain words; changes nothing.
+description: Use when anyone asks about profit, the P&L, the balance sheet, cash flow, cash in the bank, what the business owes or is owed, the trial balance, why an account moved, or whether the month is ready to close in Hubits. Only Owners and accountants can see the accounts; reads them and explains them in plain words, changing nothing.
 ---
 
 # Financial statements
@@ -18,7 +18,7 @@ Read the organisation's accounts and explain them so an owner who is not an acco
 - **Why did an account move?** Find it with `finance_list_accounts`, read `finance_get_account_balance`, then `finance_query_ledger` for that account and period: the posted lines with a running balance. Open one entry with `finance_get_journal_entry`.
 - **Bank reconciliation status:** `finance_list_bank_reconciliations`. `finance_list_match_suggestions` shows suggested matches; accepting them is not part of this skill.
 
-All of these are built from **posted** entries only. Drafts and entries awaiting approval do not count.
+The statements, the trial balance, the aging and the ledger are built from **posted** entries only; drafts and entries awaiting approval do not count. Bank lines, bank balances and reconciliations come from the bank side, not from journals.
 
 ## Explaining it
 
@@ -27,9 +27,9 @@ All of these are built from **posted** entries only. Drafts and entries awaiting
 - Use the currency the report returns, and say which dates you used: a period for the P&L and cash flow, an "as at" date for the balance sheet, trial balance and aging.
 - When a number looks wrong, show the ledger lines behind it rather than guessing at a cause.
 
-## Long lists
+## When a list is cut short
 
-The accounts list and the ledger come in pages. When a response is paged or `truncated`, say so, and fetch the next page only if the question needs it. Never present a partial sum as a total; use the statement's own totals.
+The accounts list and the ledger come in pages. When a response is paged or `truncated`, say so, and fetch the next page only if the question needs it. `finance_get_bank_transactions` returns at most 50 lines and does not say when it stops: if you get 50, say there may be more and narrow the dates or ask for unmatched lines only. Never present a partial sum as a total; use the statement's own totals.
 
 ## Who can see the accounts
 

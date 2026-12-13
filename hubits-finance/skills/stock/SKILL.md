@@ -11,7 +11,11 @@ description: Use when someone asks what is running low or out, what stock they h
 - **What we hold:** `inventory_get_stock_levels` gives stock on hand per item, across all locations; filter by name, SKU or code. `inventory_get_stock_value` gives the total value on hand (stock × cost price, the same figure as the inventory dashboard), with counts in stock, low and out.
 - **One item:** `inventory_search_items` finds it by name, SKU or barcode. `inventory_get_item_detail` gives its variants, pricing and stock-tracking settings. `inventory_get_stock_movements` shows its movement history, newest first, one row per location (quantity in, positive, or out, negative, with the type of movement), optionally for a date range.
 
-When the user names an item loosely, search first. If several match, ask which one.
+When the user names an item loosely, search first. If several match, ask which one. `inventory_get_item_detail` takes a product id; when you only have a variant id from search, use `inventory_get_stock_levels` or `inventory_get_stock_movements` instead.
+
+## When a list is cut short
+
+`inventory_get_stock_levels` and `inventory_list_low_stock` return at most 200 rows and do not say when they stop. If you get exactly 200, say the list may be incomplete and narrow it with a search term. `inventory_get_stock_movements` returns a page with `totalCount`; when `totalCount` is larger than the rows returned, say how many more there are and narrow the dates or the item.
 
 ## Drafting a change
 

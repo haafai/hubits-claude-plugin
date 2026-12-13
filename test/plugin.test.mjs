@@ -123,3 +123,45 @@ test("finance is role-gated and read-only", () => {
   for (const t of ["finance_run_pl", "finance_run_bs", "finance_run_cash_flow", "finance_run_tb", "finance_run_aging", "finance_query_ledger"]) assert.ok(names.includes(t), `financial-statements must name ${t}`);
   for (const t of names) assert.ok(!(t.startsWith("finance_") && writes.has(t)), `financial-statements must not name the finance write ${t}`);
 });
+
+// Final review fixes (2026-12-13)
+test("every list-reading skill says what to do when a list is cut short", () => {
+  for (const n of ["sales-overview", "stock", "purchasing-and-bills", "financial-statements"]) {
+    assert.ok(skill(n).text.includes("## When a list is cut short"), `${n} needs a "When a list is cut short" section`);
+  }
+  const bills = skill("purchasing-and-bills");
+  assert.ok(!bills.text.includes("Lead with the total"), "purchasing-and-bills must not total one page of bills");
+  assert.ok(bills.text.includes("of M bills") && toolNames(bills).includes("expenses_get_supplier_summary"), "bills must read the footer and use the supplier summary for totals");
+  const stock = skill("stock");
+  assert.ok(stock.text.includes("200") && stock.text.includes("totalCount"), "stock must name the 200-row cap and totalCount");
+  const fin = skill("financial-statements");
+  assert.ok(/`finance_get_bank_transactions`[^\n]*50/.test(fin.text), "financial-statements must say bank lines stop at 50");
+});
+
+test("bill drafts are pre-tax and never fudged to match paper", () => {
+  const s = skill("purchasing-and-bills");
+  for (const w of ["pre-tax", "Never change a unit cost to make the total match"]) assert.ok(s.text.includes(w), `purchasing-and-bills must say: ${w}`);
+});
+
+test("the standard price cannot be changed and no list is created unasked", () => {
+  const s = skill("items-and-prices");
+  for (const w of ["standard price", "Do not create a price list unless the user asks for one"]) assert.ok(s.text.includes(w), `items-and-prices must say: ${w}`);
+  assert.ok(!fs.readFileSync(path.join(plugin, "README.md"), "utf8").includes("change list prices"), "README must not promise changing list prices");
+});
+
+test("every connector write tool is covered by a skill that asks first", () => {
+  const covered = new Set();
+  for (const s of skills()) if (s.text.includes("wait for the user's yes")) for (const t of toolNames(s)) covered.add(t);
+  for (const t of tools.writes) assert.ok(covered.has(t), `no skill covers the write tool ${t}`);
+});
+
+test("the README's Claude Code install lines work", () => {
+  const r = fs.readFileSync(path.join(plugin, "README.md"), "utf8");
+  assert.ok(r.includes("/plugin marketplace add haafai/hubits-claude-plugin") && r.includes("/plugin install hubits-finance@hubits"), "README needs the two-step install");
+  assert.ok(!r.includes("--marketplace"), "claude plugin install has no --marketplace option");
+});
+
+test("financial-statements triggers for anyone who asks", () => {
+  const d = skill("financial-statements").frontmatter.description;
+  assert.ok(d.startsWith("Use when anyone asks"), "the skill must load for a cashier too, so it can explain the role gate");
+});
