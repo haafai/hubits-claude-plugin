@@ -165,3 +165,23 @@ test("financial-statements triggers for anyone who asks", () => {
   const d = skill("financial-statements").frontmatter.description;
   assert.ok(d.startsWith("Use when anyone asks"), "the skill must load for a cashier too, so it can explain the role gate");
 });
+
+// Directory listing (2026-12-13)
+test("README works as the public documentation page", () => {
+  const r = fs.readFileSync(path.join(plugin, "README.md"), "utf8");
+  for (const w of ["support@hubits.io", "## Who can see what", "## Getting your organisation switched on", "## Privacy"]) assert.ok(r.includes(w), `README must include: ${w}`);
+});
+
+test("LISTING.md fits the directory limits", () => {
+  const l = fs.readFileSync(path.join(root, "LISTING.md"), "utf8");
+  const field = (h) => { const m = new RegExp(`## ${h}\\r?\\n\\r?\\n([\\s\\S]*?)(?=\\r?\\n## |$)`).exec(l); assert.ok(m, `LISTING.md needs ## ${h}`); return m[1].trim(); };
+  assert.ok(field("Name").length <= 100);
+  assert.ok(field("One-liner").length <= 200, "one-liner over 200");
+  assert.ok(field("Description").length <= 2000, "description over 2000");
+  const cats = field("Categories").split(/\r?\n/).filter((x) => x.startsWith("- "));
+  assert.ok(cats.length >= 1 && cats.length <= 5, "1 to 5 categories");
+});
+
+test("version is 0.2.0 for the listing", () => {
+  assert.equal(readJson(path.join(plugin, ".claude-plugin", "plugin.json")).version, "0.2.0");
+});
