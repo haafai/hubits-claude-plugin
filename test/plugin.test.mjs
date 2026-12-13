@@ -88,3 +88,10 @@ test("write tools appear only in skills that ask first", () => {
 test("no forbidden top-level folders", () => {
   for (const d of ["bin", "agents", "hooks"]) assert.ok(!fs.existsSync(path.join(plugin, d)), `hubits-finance/${d} must not exist`);
 });
+
+test("sales-overview covers truncation", () => {
+  const s = skill("sales-overview");
+  for (const w of ["truncated", "limit"]) assert.ok(s.text.includes(w), `sales-overview must mention ${w}`);
+  const names = toolNames(s);
+  for (const t of ["sales_get_sales_summary", "sales_get_sales_by_product", "sales_get_daily_cash_up", "sales_get_outlet_performance"]) assert.ok(names.includes(t), `sales-overview must name ${t}`);
+});
