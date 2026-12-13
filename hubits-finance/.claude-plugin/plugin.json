@@ -1,8 +1,13 @@
 {
   "name": "hubits-finance",
   "displayName": "Hubits Finance",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Run the day-to-day of your business on Hubits from Claude: sales, items and prices, stock, purchasing and bills, and your financial statements.",
-  "author": { "name": "Hubits", "url": "https://hubits.io" },
-  "license": "LicenseRef-Hubits-Proprietary"
+  "author": {
+    "name": "Hubits",
+    "url": "https://hubits.io"
+  },
+  "license": "LicenseRef-Hubits-Proprietary",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://hubits.io/terms#privacy"
 }
